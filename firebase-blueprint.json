@@ -1,0 +1,61 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "social_name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string" },
+        "phone": { "type": "string" },
+        "password": { "type": "string", "description": "Hashed or plain password (for demo)" },
+        "is_admin": { "type": "boolean" },
+        "photo": { "type": "string" },
+        "function": { "type": "string" }
+      },
+      "required": ["name", "email", "phone"]
+    },
+    "item": {
+      "title": "Item",
+      "description": "Reservable item or space",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["equipment", "resource", "space"] },
+        "description": { "type": "string" },
+        "photo": { "type": "string" }
+      },
+      "required": ["name", "type"]
+    },
+    "reservation": {
+      "title": "Reservation",
+      "description": "A reservation record",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "user_name": { "type": "string" },
+        "start_time": { "type": "string", "format": "date-time" },
+        "end_time": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Planejado", "Em Andamento", "Encerrado"] },
+        "item_ids": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["user_id", "start_time", "end_time", "item_ids"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profiles"
+    },
+    "/items/{itemId}": {
+      "schema": "item",
+      "description": "Reservable items"
+    },
+    "/reservations/{reservationId}": {
+      "schema": "reservation",
+      "description": "Reservations"
+    }
+  }
+}

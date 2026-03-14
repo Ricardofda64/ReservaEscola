@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Fields:
+    //   - name: string (required, < 100 chars)
+    //   - email: string (required, format)
+    //   - phone: string (required, < 20 chars)
+    //   - role: string (required, 'Administrador' | 'Usuário Padrão')
+    //   - is_admin: bool (required)
+    //   - social_name: string (optional)
+    //   - function: string (optional)
+    //   - photo: string (optional, base64)
+    //
+    // Collection: items
+    // Fields:
+    //   - name: string (required, < 100 chars)
+    //   - type: string (required, enum)
+    //   - description: string (optional)
+    //   - photo: string (optional)
+    //
+    // Collection: reservations
+    // Fields:
+    //   - user_id: string (required, UID)
+    //   - user_name: string (required)
+    //   - start_time: string (required, ISO)
+    //   - end_time: string (required, ISO)
+    //   - item_ids: list (required, strings)
+    //   - status: string (required, enum)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (
+          (request.auth.token.email == "ricardo.fda64@gmail.com") ||
+          (request.auth.token.email == "5511999999999@reserva.escola") || // Exemplo de celular admin
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Administrador') ||
+          (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+           get(/databases/$(database)/documents/users/$(request.auth.uid)).data.is_admin == true)
+        );
+    }
+
+    // ===============================================================
+    // Match Rules
+    // ===============================================================
+    
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    match /items/{itemId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /reservations/{reservationId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (isOwner(resource.data.user_id) || isAdmin());
+      allow delete: if isAuthenticated() && (isOwner(resource.data.user_id) || isAdmin());
+    }
+  }
+}

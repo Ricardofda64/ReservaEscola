@@ -1,0 +1,5 @@
+{
+  "name": "Sistema de Reserva Escolar - EEEP Dona Creusa",
+  "description": "Plataforma completa para reserva de equipamentos, laboratórios e espaços da EEEP Dona Creusa do Carmo Rocha, com notificações por SMS e controle administrativo.",
+  "requestFramePermissions": []
+}
